@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="layui-row layui-col-space15">
+  <div class="layui-col-md8">
+    <div class="layui-card">
+      <div class="layui-card-header">
+        <i class="layui-icon layui-icon-console"></i> 欢迎使用
+      </div>
+      <div class="layui-card-body">
+        <div style="padding: 20px; background-color: #f8f9fa; border-radius: 4px;">
+            <h2 style="margin-bottom: 15px; color: #009688;">欢迎回来，{{ current_user.username }}！</h2>
+            <p style="color: #666; line-height: 2;">
+                这是政企智能舆情分析报告生成智能体应用系统。
+                您当前的角色是：<span class="layui-badge layui-bg-blue">{{ current_user.role.name }}</span>
+                {% if current_user.role.name == 'admin' %}
+                <span class="layui-badge layui-bg-orange">管理员</span>
+                {% endif %}
+            </p>
+            <hr>
+            <p style="margin-top: 15px;">
+                <a href="javascript:layer.msg('开始新的分析...');" class="layui-btn layui-btn-normal">
+                    <i class="layui-icon layui-icon-play"></i> 开始分析
+                </a>
+                <a href="javascript:layer.msg('查看历史报告...');" class="layui-btn layui-btn-primary">
+                    <i class="layui-icon layui-icon-list"></i> 历史报告
+                </a>
+            </p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="layui-card" style="margin-top: 15px;">
+        <div class="layui-card-header">最新动态</div>
+        <div class="layui-card-body">
+            <ul class="layui-timeline">
+              <li class="layui-timeline-item">
+                <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                <div class="layui-timeline-content layui-text">
+                  <h3 class="layui-timeline-title">今日</h3>
+                  <p>系统成功上线运行</p>
+                </div>
+              </li>
+              <li class="layui-timeline-item">
+                <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                <div class="layui-timeline-content layui-text">
+                  <h3 class="layui-timeline-title">2025-12-04</h3>
+                  <p>完成用户登录与权限管理模块开发</p>
+                </div>
+              </li>
+            </ul>
+        </div>
+    </div>
+  </div>
+  
+  <div class="layui-col-md4">
+    <div class="layui-card">
+      <div class="layui-card-header">快速入口</div>
+      <div class="layui-card-body">
+        <div class="layui-row layui-col-space10">
+            <div class="layui-col-xs6">
+                <a href="javascript:;" class="layui-btn layui-btn-primary layui-btn-fluid">
+                    <i class="layui-icon layui-icon-chart"></i> 舆情监测
+                </a>
+            </div>
+            <div class="layui-col-xs6">
+                <a href="javascript:;" class="layui-btn layui-btn-primary layui-btn-fluid">
+                    <i class="layui-icon layui-icon-file-text"></i> 报告生成
+                </a>
+            </div>
+            <div class="layui-col-xs6">
+                <a href="javascript:;" class="layui-btn layui-btn-primary layui-btn-fluid">
+                    <i class="layui-icon layui-icon-template-1"></i> 模板管理
+                </a>
+            </div>
+            <div class="layui-col-xs6">
+                <a href="javascript:;" class="layui-btn layui-btn-primary layui-btn-fluid">
+                    <i class="layui-icon layui-icon-set"></i> 个人设置
+                </a>
+            </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="layui-card">
+        <div class="layui-card-header">系统信息</div>
+        <div class="layui-card-body">
+            <table class="layui-table">
+                <colgroup>
+                    <col width="100">
+                    <col>
+                </colgroup>
+                <tbody>
+                    <tr>
+                        <td>当前版本</td>
+                        <td>V1.0.0 Beta</td>
+                    </tr>
+                    <tr>
+                        <td>开发框架</td>
+                        <td>Flask + Layui</td>
+                    </tr>
+                    <tr>
+                        <td>运行环境</td>
+                        <td>Python 3.11</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">角色列表</div>
+  <div class="layui-card-body">
+    <table id="roleTable" lay-filter="roleTable"></table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+layui.use(['table'], function(){
+  var table = layui.table;
+  
+  table.render({
+    elem: '#roleTable',
+    url: '{{ url_for("admin.api_roles") }}',
+    cols: [[
+      {field: 'id', title: 'ID', width: 80, sort: true},
+      {field: 'name', title: '角色名称', width: 150},
+      {field: 'description', title: '描述'}
+    ]]
+  });
+});
+</script>
+{% endblock %}

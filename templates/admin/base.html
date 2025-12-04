@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}政企智能舆情分析报告生成智能体应用系统{% endblock %}</title>
+  <meta name="renderer" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='layui/css/layui.css') }}">
+  <style>
+    .layui-layout-admin .layui-header {
+        background-color: #23262E;
+    }
+    .layui-layout-admin .layui-logo {
+        background-color: #0C1221;
+        color: #00FF9D;
+        font-weight: bold;
+    }
+    .layui-side {
+        background-color: #23262E;
+    }
+  </style>
+</head>
+<body>
+<div class="layui-layout layui-layout-admin">
+  <div class="layui-header">
+    <div class="layui-logo layui-hide-xs">GovInfo Admin</div>
+    <ul class="layui-nav layui-layout-left">
+      <li class="layui-nav-item layui-hide-xs"><a href="{{ url_for('main.index') }}">返回前台</a></li>
+    </ul>
+    <ul class="layui-nav layui-layout-right">
+      <li class="layui-nav-item layui-hide layui-show-md-inline-block">
+        <a href="javascript:;">
+          <i class="layui-icon layui-icon-username"></i>
+          {{ current_user.username }}
+        </a>
+        <dl class="layui-nav-child">
+          <dd><a href="{{ url_for('main.logout') }}">退出登录</a></dd>
+        </dl>
+      </li>
+    </ul>
+  </div>
+  
+  <div class="layui-side layui-bg-black">
+    <div class="layui-side-scroll">
+      <ul class="layui-nav layui-nav-tree" lay-filter="test">
+        <li class="layui-nav-item {% if request.endpoint == 'admin.index' %}layui-this{% endif %}">
+          <a href="{{ url_for('admin.index') }}"><i class="layui-icon layui-icon-console"></i> 控制台</a>
+        </li>
+        <li class="layui-nav-item {% if request.endpoint == 'admin.users' %}layui-this{% endif %}">
+          <a href="{{ url_for('admin.users') }}"><i class="layui-icon layui-icon-user"></i> 用户管理</a>
+        </li>
+        <li class="layui-nav-item {% if request.endpoint == 'admin.roles' %}layui-this{% endif %}">
+            <a href="{{ url_for('admin.roles') }}"><i class="layui-icon layui-icon-group"></i> 角色管理</a>
+        </li>
+        <li class="layui-nav-item {% if request.endpoint == 'admin.settings' %}layui-this{% endif %}">
+            <a href="{{ url_for('admin.settings') }}"><i class="layui-icon layui-icon-set"></i> 系统设置</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  
+  <div class="layui-body" style="background-color: #F2F2F2;">
+    <div style="padding: 15px;">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+  
+  <div class="layui-footer">
+    GovinfoCheckSystem Admin © 2025
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='layui/layui.js') }}"></script>
+<script>
+layui.use(['element', 'layer', 'util'], function(){
+  var element = layui.element;
+  var layer = layui.layer;
+  var util = layui.util;
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

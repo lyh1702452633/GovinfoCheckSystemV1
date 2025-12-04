@@ -1,0 +1,163 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">
+    用户列表
+    <button class="layui-btn layui-btn-sm layui-btn-normal" style="float: right; margin-top: 5px;" id="btnAdd">
+        <i class="layui-icon layui-icon-add-1"></i> 添加用户
+    </button>
+  </div>
+  <div class="layui-card-body">
+    <table id="userTable" lay-filter="userTable"></table>
+  </div>
+</div>
+
+<script type="text/html" id="barDemo">
+  <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+  <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+</script>
+
+<!-- 添加/编辑用户弹窗模板 -->
+<div id="userForm" style="display: none; padding: 20px;">
+    <form class="layui-form" lay-filter="userForm">
+        <div class="layui-form-item">
+            <label class="layui-form-label">用户名</label>
+            <div class="layui-input-block">
+                <input type="text" name="username" required lay-verify="required" placeholder="请输入用户名" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">密码</label>
+            <div class="layui-input-block">
+                <input type="password" name="password" placeholder="如果不修改请留空" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">角色</label>
+            <div class="layui-input-block">
+                <select name="role_id" lay-verify="required" id="roleSelect">
+                    <!-- 动态加载 -->
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-block">
+                <button class="layui-btn" lay-submit lay-filter="submitUser">立即提交</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+layui.use(['table', 'form', 'layer', 'jquery'], function(){
+  var table = layui.table;
+  var form = layui.form;
+  var layer = layui.layer;
+  var $ = layui.jquery;
+  
+  // 加载角色数据
+  var roles = [];
+  $.get('{{ url_for("admin.api_roles") }}', function(res){
+      roles = res.data;
+      var html = '<option value="">请选择角色</option>';
+      layui.each(roles, function(index, item){
+          html += '<option value="'+item.id+'">'+item.name+'</option>';
+      });
+      $('#roleSelect').html(html);
+      form.render('select');
+  });
+
+  // 渲染表格
+  table.render({
+    elem: '#userTable',
+    url: '{{ url_for("admin.api_users") }}',
+    page: true,
+    cols: [[
+      {field: 'id', title: 'ID', width: 80, sort: true},
+      {field: 'username', title: '用户名', width: 150},
+      {field: 'role_name', title: '角色', width: 150},
+      {field: 'role_description', title: '角色描述'},
+      {fixed: 'right', title:'操作', toolbar: '#barDemo', width: 150}
+    ]]
+  });
+  
+  // 监听工具条
+  table.on('tool(userTable)', function(obj){
+    var data = obj.data;
+    if(obj.event === 'del'){
+      layer.confirm('真的删除行么', function(index){
+        $.ajax({
+            url: '/admin/api/user/' + data.id,
+            type: 'DELETE',
+            success: function(res){
+                if(res.code === 0){
+                    obj.del();
+                    layer.close(index);
+                    layer.msg('删除成功');
+                } else {
+                    layer.msg(res.msg);
+                }
+            }
+        });
+      });
+    } else if(obj.event === 'edit'){
+      openUserLayer('编辑用户', data);
+    }
+  });
+  
+  // 添加按钮
+  $('#btnAdd').click(function(){
+      openUserLayer('添加用户');
+  });
+  
+  function openUserLayer(title, data){
+      // 重置表单
+      $('input[name="username"]').val('');
+      $('input[name="password"]').val('');
+      $('select[name="role_id"]').val('');
+      
+      if(data){
+          $('input[name="username"]').val(data.username);
+          // 查找角色ID (这里简化处理，实际应该从API返回role_id)
+          var role = roles.find(r => r.name === data.role_name);
+          if(role) $('select[name="role_id"]').val(role.id);
+      }
+      form.render();
+      
+      layer.open({
+          type: 1,
+          title: title,
+          area: ['500px', '400px'],
+          content: $('#userForm'),
+          success: function(layero, index){
+              // 监听提交
+              form.on('submit(submitUser)', function(formData){
+                  var field = formData.field;
+                  var url = data ? '/admin/api/user/' + data.id : '/admin/api/user';
+                  var type = data ? 'PUT' : 'POST';
+                  
+                  $.ajax({
+                      url: url,
+                      type: type,
+                      data: field,
+                      success: function(res){
+                          if(res.code === 0){
+                              layer.close(index);
+                              layer.msg(res.msg);
+                              table.reload('userTable');
+                          } else {
+                              layer.msg(res.msg);
+                          }
+                      }
+                  });
+                  return false;
+              });
+          }
+      });
+  }
+});
+</script>
+{% endblock %}

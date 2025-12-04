@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">系统设置</div>
+  <div class="layui-card-body">
+    <form class="layui-form" action="">
+      <div class="layui-form-item">
+        <label class="layui-form-label">应用名称</label>
+        <div class="layui-input-block">
+          <input type="text" name="app_name" value="{{ settings.get('app_name', '政企智能舆情分析报告生成智能体应用系统') }}" required  lay-verify="required" placeholder="请输入应用名称" autocomplete="off" class="layui-input">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">LOGO文本</label>
+        <div class="layui-input-block">
+          <input type="text" name="app_logo" value="{{ settings.get('app_logo', 'GovInfo') }}" required  lay-verify="required" placeholder="请输入LOGO文本" autocomplete="off" class="layui-input">
+        </div>
+      </div>
+      
+      <div class="layui-form-item">
+        <div class="layui-input-block">
+          <button class="layui-btn" lay-submit lay-filter="settingSubmit">立即保存</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+layui.use(['form', 'layer', 'jquery'], function(){
+  var form = layui.form;
+  var layer = layui.layer;
+  var $ = layui.jquery;
+  
+  form.on('submit(settingSubmit)', function(data){
+    $.post('{{ url_for("admin.update_settings") }}', data.field, function(res){
+        if(res.code === 0){
+            layer.msg('保存成功');
+        } else {
+            layer.msg('保存失败');
+        }
+    });
+    return false;
+  });
+});
+</script>
+{% endblock %}
